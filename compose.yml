@@ -1,0 +1,15 @@
+services:
+  db:S
+    image: postgres:16
+    container_name: bootcamp-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: suasenha
+      POSTGRES_DB: bancoG
+    ports:
+      - "5432:5432"
+    volumes:
+      - bootcamp_data:/var/lib/postgresql/data
+volumes:
+  bootcamp_data:
