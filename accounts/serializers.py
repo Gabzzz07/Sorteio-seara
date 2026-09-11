@@ -8,7 +8,7 @@ class AccountDetailsSerializer(serializers.ModelSerializer):
     class Meta:
         model = Usuario
         fields = [
-            'username', 'email', 'nome', 'sobrenome', 'telefone',
+            'username', 'telefone',
             'cpf', 'endereco', 'cidade', 'estado', 'cep',
         ]
 
@@ -52,6 +52,6 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = Usuario
         fields = [
-            'username', 'email', 'password', 'nome', 'sobrenome',
+            'username', 'password', "email",
             'telefone', 'cpf', 'endereco', 'cidade', 'estado', 'cep',
         ]

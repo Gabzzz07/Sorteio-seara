@@ -1,15 +1,41 @@
 services:
-  db:S
+  db:
     image: postgres:16
     container_name: bootcamp-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: suasenha
+      POSTGRES_PASSWORD: postgres
       POSTGRES_DB: bancoG
     ports:
       - "5432:5432"
     volumes:
       - bootcamp_data:/var/lib/postgresql/data
+
+  mailhog:
+    image: mailhog/mailhog
+    container_name: bootcamp-mailhog
+    ports:
+      - "1025:1025"   # porta SMTP
+      - "8025:8025"   # interface web
+
+  web:
+    build: .
+    container_name: bootcamp-web
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - mailhog
+    environment:
+      - DB_HOST=db
+      - DB_NAME=bancoG
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_PORT=5432
+
 volumes:
   bootcamp_data:
