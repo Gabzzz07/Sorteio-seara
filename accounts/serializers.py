@@ -1,15 +1,15 @@
 from rest_framework import serializers
 from django.contrib import auth
 from rest_framework_simplejwt.tokens import RefreshToken
-from accounts.models import Usuario
+from accounts.models import User
 
 
 class AccountDetailsSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Usuario
+        model = User
         fields = [
-            'username', 'telefone',
-            'cpf', 'endereco', 'cidade', 'estado', 'cep',
+            'username', 'phone',
+            'cpf', 'address', 'city', 'state', 'zip_code',
         ]
 
 
@@ -26,7 +26,7 @@ class LoginSerializer(serializers.Serializer):
         user = auth.authenticate(username=username, password=password)
 
         if not user:
-            raise serializers.ValidationError('Credenciais invalidas, tente novamente')
+            raise serializers.ValidationError('Invalid credentials, please try again')
 
         attrs['user'] = user
         return attrs
@@ -46,12 +46,12 @@ class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=8)
 
     def create(self, validated_data):
-        user = Usuario.objects.create_user(**validated_data)
+        user = User.objects.create_user(**validated_data)
         return user
 
     class Meta:
-        model = Usuario
+        model = User
         fields = [
             'username', 'password', "email",
-            'telefone', 'cpf', 'endereco', 'cidade', 'estado', 'cep',
+            'phone', 'cpf', 'address', 'city', 'state', 'zip_code',
         ]

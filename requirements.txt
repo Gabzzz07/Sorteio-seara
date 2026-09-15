@@ -6,3 +6,5 @@ psycopg2-binary==2.9.12
 PyJWT==2.13.0
 sqlparse==0.6.0
 python-dotenv==1.2.3
+celery==5.4.0
+redis==5.2.0

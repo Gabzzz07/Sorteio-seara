@@ -2,7 +2,7 @@ from django.shortcuts import render
 from rest_framework import generics, status
 from rest_framework.response import Response
 from accounts.serializers import LoginSerializer, UserSerializer
-from accounts.models import Usuario
+from accounts.models import User
 from accounts.services import send_email
 
 class LoginAPIView(generics.GenericAPIView):
@@ -15,7 +15,7 @@ class LoginAPIView(generics.GenericAPIView):
 
 class UserAPIView(generics.ListCreateAPIView):
     serializer_class = UserSerializer
-    queryset = Usuario.objects.all()
+    queryset = User.objects.all()
 
     def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
@@ -23,7 +23,7 @@ class UserAPIView(generics.ListCreateAPIView):
         user = serializer.save()
 
         send_email(
-            'Bem vindo ao nosso site!',
+            'Welcome to our site!',
             "testing@bootcamp.com",
             [user.email],
             "welcome.html",
@@ -34,5 +34,5 @@ class UserAPIView(generics.ListCreateAPIView):
 
 class UserDetailAPIView(generics.RetrieveAPIView):
     serializer_class = UserSerializer
-    queryset = Usuario.objects.all()
+    queryset = User.objects.all()
     lookup_field = 'id'

@@ -1,12 +1,12 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
-#campos adicionais para o modelo de usuário (:
-class Usuario(AbstractUser):
-    telefone = models.CharField(max_length=20, blank=True)
+# additional fields for the user model (:
+class User(AbstractUser):
+    phone = models.CharField(max_length=20, blank=True)
     cpf = models.CharField(max_length=14, unique=True)
 
-    endereco = models.CharField(max_length=255, blank=True)
-    cidade = models.CharField(max_length=100, blank=True)
-    estado = models.CharField(max_length=100, blank=True)
-    cep = models.CharField(max_length=8, blank=True, null=True)
+    address = models.CharField(max_length=255, blank=True)
+    city = models.CharField(max_length=100, blank=True)
+    state = models.CharField(max_length=100, blank=True)
+    zip_code = models.CharField(max_length=8, blank=True, null=True)
