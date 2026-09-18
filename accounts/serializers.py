@@ -1,5 +1,5 @@
-from rest_framework import serializers
 from django.contrib import auth
+from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
 from accounts.models import User
 
@@ -14,32 +14,35 @@ class AccountDetailsSerializer(serializers.ModelSerializer):
 
 
 class LoginSerializer(serializers.Serializer):
-    username = serializers.CharField(write_only=True)
+    email = serializers.EmailField(write_only=True)
     password = serializers.CharField(write_only=True)
-
-    tokens = serializers.SerializerMethodField(read_only=True)
+    tokens = serializers.DictField(read_only=True)
 
     def validate(self, attrs):
-        username = attrs.get('username')
+        cpf = attrs.get('cpf')
         password = attrs.get('password')
 
-        user = auth.authenticate(username=username, password=password)
+        # Se o backend do Django utilizar o username padrão, busca o usuário pelo cpf
+        if not user:
+            try:
+                user_obj = User.objects.get(cpf=cpf)
+                user = auth.authenticate(username=user_obj.cpf, password=password)
+            except User.DoesNotExist:
+                pass
 
         if not user:
             raise serializers.ValidationError('Invalid credentials, please try again')
 
-        attrs['user'] = user
-        return attrs
-
-    def get_tokens(self, obj):
-        user = obj['user']
+        # Gera os tokens JWT e inclui as informações da conta
         refresh = RefreshToken.for_user(user)
         refresh['details'] = AccountDetailsSerializer(user).data
 
-        return {
+        attrs['tokens'] = {
             'refresh': str(refresh),
             'access': str(refresh.access_token),
         }
+
+        return attrs
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -52,6 +55,6 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
-            'username', 'password', "email",
+            'username', 'password', 'email',
             'phone', 'cpf', 'address', 'city', 'state', 'zip_code',
         ]

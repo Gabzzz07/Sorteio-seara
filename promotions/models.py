@@ -30,10 +30,11 @@ class LuckyNumber(models.Model):
 class Product(models.Model):
     name = models.CharField(max_length=100)
     code = models.CharField(max_length=50, unique=True)
+    is_accelerator = models.BooleanField(default=False) # Identifica se o produto acelera
+    multiplier = models.IntegerField(default=1)         # Ex: 2 para dobrar, 3 para triplicar
 
     def __str__(self):
-        return self.name
-
+        return f"{self.name} {'(Acelerador)' if self.is_accelerator else ''}"
 class Invoice(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='invoices')
     invoice_number = models.CharField(max_length=50, unique=True)
@@ -41,8 +42,6 @@ class Invoice(models.Model):
 
     def __str__(self):
         return f"Invoice #{self.invoice_number}"
-
-
 class InvoiceItem(models.Model):
     invoice = models.ForeignKey(Invoice, on_delete=models.CASCADE, related_name='items')
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='invoice_items')

@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'accounts',
     'promotions',
+    'wcmtpolitics',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -108,6 +109,10 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
+
 }
 
 CELERY_BROKER_URL = "redis://redis:6379/0"
