@@ -28,6 +28,18 @@ services:
     volumes:
       - bootcamp_redis:/data
 
+  minio:
+    image: quay.io/minio/minio
+    container_name: bootcamp-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: minio123
+
   web:
     build: .
     container_name: bootcamp-web
@@ -48,6 +60,8 @@ services:
       - DB_PORT=5432
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - EMAIL_HOST=mailhog
+      - EMAIL_PORT=1025
 
   celery-worker:
     build: .
@@ -66,6 +80,8 @@ services:
       - DB_PORT=5432
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - EMAIL_HOST=mailhog
+      - EMAIL_PORT=1025
 
   celery-beat:
     build: .
@@ -84,7 +100,10 @@ services:
       - DB_PORT=5432
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - EMAIL_HOST=mailhog
+      - EMAIL_PORT=1025
 
 volumes:
   bootcamp_data:
   bootcamp_redis:
+  bootcamp_minio:

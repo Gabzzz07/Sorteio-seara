@@ -37,7 +37,7 @@ class PrivacyPolicy(models.Model):
 
 class Rules(models.Model):
     version = models.CharField(max_length=20)
-    content = models.TextField()
+    pdf = models.FileField(upload_to='rules/', null=True, blank=True)
     effective_date = models.DateField()
     is_current = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)

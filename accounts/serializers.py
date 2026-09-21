@@ -14,7 +14,7 @@ class AccountDetailsSerializer(serializers.ModelSerializer):
 
 
 class LoginSerializer(serializers.Serializer):
-    email = serializers.EmailField(write_only=True)
+    cpf = serializers.CharField(write_only=True)
     password = serializers.CharField(write_only=True)
     tokens = serializers.DictField(read_only=True)
 
@@ -22,18 +22,20 @@ class LoginSerializer(serializers.Serializer):
         cpf = attrs.get('cpf')
         password = attrs.get('password')
 
-        # Se o backend do Django utilizar o username padrão, busca o usuário pelo cpf
-        if not user:
-            try:
-                user_obj = User.objects.get(cpf=cpf)
-                user = auth.authenticate(username=user_obj.cpf, password=password)
-            except User.DoesNotExist:
-                pass
+        try:
+            user_obj = User.objects.get(cpf=cpf)
+            user = auth.authenticate(
+                username=user_obj.username,
+                password=password
+            )
+        except User.DoesNotExist:
+            user = None
 
         if not user:
-            raise serializers.ValidationError('Invalid credentials, please try again')
+            raise serializers.ValidationError(
+                'Invalid credentials, please try again'
+            )
 
-        # Gera os tokens JWT e inclui as informações da conta
         refresh = RefreshToken.for_user(user)
         refresh['details'] = AccountDetailsSerializer(user).data
 
