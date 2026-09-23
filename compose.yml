@@ -63,30 +63,10 @@ services:
       - EMAIL_HOST=mailhog
       - EMAIL_PORT=1025
 
-  celery-worker:
+  rq-worker:
     build: .
-    container_name: bootcamp-celery-worker
-    command: celery -A core worker --loglevel=info
-    volumes:
-      - .:/app
-    depends_on:
-      - redis
-      - db
-    environment:
-      - DB_HOST=db
-      - DB_NAME=bancoG
-      - DB_USER=postgres
-      - DB_PASSWORD=postgres
-      - DB_PORT=5432
-      - REDIS_HOST=redis
-      - REDIS_PORT=6379
-      - EMAIL_HOST=mailhog
-      - EMAIL_PORT=1025
-
-  celery-beat:
-    build: .
-    container_name: bootcamp-celery-beat
-    command: celery -A core beat --loglevel=info
+    container_name: bootcamp-rq-worker
+    command: ./scripts/run_rq.sh
     volumes:
       - .:/app
     depends_on:

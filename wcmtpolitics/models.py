@@ -4,6 +4,7 @@ from django.db import models
 class FAQ(models.Model):
     question = models.CharField(max_length=255)
     answer = models.TextField()
+    image = models.ImageField(upload_to='faq/', null=True, blank=True)
     order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -19,6 +20,7 @@ class FAQ(models.Model):
 class PrivacyPolicy(models.Model):
     version = models.CharField(max_length=20)
     content = models.TextField()
+    image = models.ImageField(upload_to='privacy-policy/', null=True, blank=True)
     effective_date = models.DateField()
     is_current = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)

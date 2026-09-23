@@ -1,54 +1,132 @@
+import json
+
 from rest_framework import serializers
-from .models import Coupon, Invoice, InvoiceItem, LuckyNumber, Product
+
+from .models import (
+    Invoice,
+    InvoiceItem,
+    LuckyNumber,
+    Product,
+    Promotion,
+)
+
+
+class PromotionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Promotion
+        fields = [
+            'id',
+            'name',
+            'current_batch',
+            'max_series',
+            'active',
+        ]
 
 
 class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
-        fields = ['id', 'name', 'code', 'is_accelerator', 'multiplier']
+        fields = [
+            'id',
+            'name',
+            'code',
+            'is_accelerator',
+            'multiplier',
+        ]
 
 
 class InvoiceItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = InvoiceItem
-        fields = ['product', 'quantity', 'unit_price']
-
-
-class InvoiceSerializer(serializers.ModelSerializer):
-    items = InvoiceItemSerializer(many=True)
-
-    class Meta:
-        model = Invoice
-        fields = ['id', 'invoice_number', 'items', 'created_at']
-
-    def create(self, validated_data):
-        items_data = validated_data.pop('items')
-        # Cria a nota fiscal vinculando ao usuário
-        invoice = Invoice.objects.create(**validated_data)
-
-        # Cria os itens da nota fiscal
-        for item_data in items_data:
-            InvoiceItem.objects.create(invoice=invoice, **item_data)
-
-        return invoice
+        fields = [
+            'product',
+            'quantity',
+            'unit_price',
+        ]
 
 
 class LuckyNumberSerializer(serializers.ModelSerializer):
     class Meta:
         model = LuckyNumber
-        fields = ['id', 'number', 'created_at']
-
-
-class CouponSerializer(serializers.ModelSerializer):
-    # Retorna a lista detalhada de números da sorte no formato XX.YYYYYYYYYY
-    numbers = LuckyNumberSerializer(many=True, read_only=True)
-
-    class Meta:
-        model = Coupon
         fields = [
             'id',
+            'number',
+            'created_at',
+        ]
+
+
+class InvoiceSerializer(serializers.ModelSerializer):
+    items = InvoiceItemSerializer(many=True)
+
+    numbers = LuckyNumberSerializer(
+        many=True,
+        read_only=True
+    )
+
+    image_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Invoice
+        fields = [
+            'id',
+            'invoice_number',
             'coupon_code',
             'number_quantity',
+            'image',
+            'image_url',
+            'items',
             'numbers',
             'created_at',
         ]
+
+        read_only_fields = [
+            'coupon_code',
+            'number_quantity',
+            'numbers',
+            'image_url',
+        ]
+
+    def to_internal_value(self, data):
+        # Converte o QueryDict do multipart/form-data
+        # para um dicionário normal.
+        if hasattr(data, 'lists'):
+            data = {
+                key: values[-1]
+                for key, values in data.lists()
+            }
+        else:
+            data = data.copy()
+
+        # No form-data, items chega como uma string JSON.
+        items = data.get('items')
+
+        if isinstance(items, str):
+            try:
+                data['items'] = json.loads(items)
+            except json.JSONDecodeError:
+                raise serializers.ValidationError({
+                    'items': 'Envie os itens como JSON válido.'
+                })
+
+        return super().to_internal_value(data)
+
+    def create(self, validated_data):
+        items_data = validated_data.pop('items')
+
+        invoice = Invoice.objects.create(
+            **validated_data
+        )
+
+        for item_data in items_data:
+            InvoiceItem.objects.create(
+                invoice=invoice,
+                **item_data
+            )
+
+        return invoice
+
+    def get_image_url(self, obj):
+        if not obj.image:
+            return None
+
+        return obj.image.url

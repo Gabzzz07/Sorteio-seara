@@ -50,7 +50,17 @@ INSTALLED_APPS = [
     'promotions',
     'wcmtpolitics',
     'storages',
+    'django_rq',
 ]
+
+RQ_QUEUES = {
+    'default': {
+        'HOST': os.getenv('REDIS_HOST', 'redis'),
+        'PORT': int(os.getenv('REDIS_PORT', 6379)),
+        'DB': 0,
+        'DEFAULT_TIMEOUT': 360,
+    },
+}
 
 AUTH_USER_MODEL = 'accounts.User'
 
@@ -136,9 +146,3 @@ REST_FRAMEWORK = {
     ),
 
 }
-
-CELERY_BROKER_URL = "redis://redis:6379/0"
-CELERY_RESULT_BACKEND = "redis://redis:6379/0"
-CELERY_ACCEPT_CONTENT = ["json"]
-CELERY_TASK_SERIALIZER = "json"
-CELERY_TIMEZONE = "America/Fortaleza"

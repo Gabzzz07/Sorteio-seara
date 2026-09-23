@@ -1,6 +1,8 @@
 from django.contrib import auth
+
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
+
 from accounts.models import User
 
 
@@ -8,8 +10,13 @@ class AccountDetailsSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
-            'username', 'phone',
-            'cpf', 'address', 'city', 'state', 'zip_code',
+            'username',
+            'phone',
+            'cpf',
+            'address',
+            'city',
+            'state',
+            'zip_code',
         ]
 
 
@@ -48,15 +55,26 @@ class LoginSerializer(serializers.Serializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, min_length=8)
+    password = serializers.CharField(
+        write_only=True,
+        min_length=8
+    )
 
     def create(self, validated_data):
-        user = User.objects.create_user(**validated_data)
-        return user
+        validated_data['username'] = validated_data['cpf']
+        return User.objects.create_user(**validated_data)
 
     class Meta:
         model = User
         fields = [
-            'username', 'password', 'email',
-            'phone', 'cpf', 'address', 'city', 'state', 'zip_code',
+            'username',
+            'password',
+            'email',
+            'phone',
+            'cpf',
+            'address',
+            'city',
+            'state',
+            'zip_code',
         ]
+        read_only_fields = ['username']
