@@ -1,3 +1,5 @@
+from django.core.cache import cache
+
 from rest_framework import generics, status
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework.permissions import IsAuthenticated
@@ -20,6 +22,29 @@ class PromotionListView(generics.ListAPIView):
     def get_queryset(self):
         return Promotion.objects.filter(active=True)
 
+    def list(self, request, *args, **kwargs):
+        cache_key = "promotions:active"
+
+        # Tenta buscar primeiro no Redis.
+        cached_data = cache.get(cache_key)
+
+        if cached_data is not None:
+            return Response(cached_data)
+
+        # Se não encontrou, consulta o banco e salva no cache.
+        serializer = self.get_serializer(
+            self.get_queryset(),
+            many=True
+        )
+
+        cache.set(
+            cache_key,
+            serializer.data,
+            timeout=300
+        )
+
+        return Response(serializer.data)
+
 
 class LuckyNumberListView(generics.ListAPIView):
     """Lista todos os números da sorte do usuário autenticado."""
@@ -30,6 +55,25 @@ class LuckyNumberListView(generics.ListAPIView):
         return LuckyNumber.objects.filter(
             user=self.request.user
         )
+
+    def list(self, request, *args, **kwargs):
+        cache_key = f"lucky_numbers:user:{request.user.id}"
+
+        cached_data = cache.get(cache_key)
+
+        if cached_data is not None:
+            return Response(cached_data)
+
+        queryset = self.get_queryset()
+        serializer = self.get_serializer(queryset, many=True)
+
+        cache.set(
+            cache_key,
+            serializer.data,
+            timeout=300
+        )
+
+        return Response(serializer.data)
 
 
 class InvoiceCreateAPIView(generics.CreateAPIView):

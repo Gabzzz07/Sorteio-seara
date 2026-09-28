@@ -1,3 +1,5 @@
+from django.core.cache import cache
+
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
@@ -28,18 +30,42 @@ class UserAPIView(generics.ListCreateAPIView):
     parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_permissions(self):
-        # Permite cadastro público (POST),
-        # mas exige autenticação para listar usuários (GET)
+        # POST é público; GET exige autenticação
         if self.request.method == 'POST':
             return [AllowAny()]
 
         return [IsAuthenticated()]
+
+    def list(self, request, *args, **kwargs):
+        cache_key = 'users:list'
+
+        # Primeiro tenta buscar a lista no Redis.
+        cached_data = cache.get(cache_key)
+
+        if cached_data is not None:
+            return Response(cached_data)
+
+        # Cache vazio → consulta o banco e salva o resultado.
+        serializer = self.get_serializer(
+            self.get_queryset(),
+            many=True
+        )
+
+        cache.set(
+            cache_key,
+            serializer.data,
+            timeout=300
+        )
+
+        return Response(serializer.data)
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         user = serializer.save()
+
+        # O signal do User limpa o cache da lista automaticamente.
 
         send_email(
             'Welcome to our site!',
@@ -62,3 +88,28 @@ class UserDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = UserSerializer
     queryset = User.objects.all()
     lookup_field = 'id'
+
+    def retrieve(self, request, *args, **kwargs):
+        user_id = kwargs.get(self.lookup_field)
+        cache_key = f'user:{user_id}'
+
+        # Primeiro tenta encontrar o usuário no Redis.
+        cached_data = cache.get(cache_key)
+
+        if cached_data is not None:
+            return Response(cached_data)
+
+        # Cache vazio → consulta o PostgreSQL.
+        serializer = self.get_serializer(self.get_object())
+
+        cache.set(
+            cache_key,
+            serializer.data,
+            timeout=300
+        )
+
+        return Response(serializer.data)
+
+    # Não precisamos sobrescrever update/delete.
+    # O post_save/post_delete do signals.py
+    # já limpa os caches relacionados ao usuário.

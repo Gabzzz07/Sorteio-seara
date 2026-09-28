@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'wcmtpolitics',
     'storages',
     'django_rq',
+    'addresses',
 ]
 
 RQ_QUEUES = {
@@ -59,6 +60,13 @@ RQ_QUEUES = {
         'PORT': int(os.getenv('REDIS_PORT', 6379)),
         'DB': 0,
         'DEFAULT_TIMEOUT': 360,
+    },
+}
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+        'LOCATION': 'redis://redis:6379/1',
     },
 }
 
