@@ -5,7 +5,6 @@ from django.dispatch import receiver
 
 from .models import Invoice, Promotion
 
-
 @receiver(post_save, sender=Promotion)
 def clear_promotion_cache(sender, instance, **kwargs):
     cache.delete('promotions:active')

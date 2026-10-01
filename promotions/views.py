@@ -1,4 +1,6 @@
 from django.core.cache import cache
+from django.db import transaction
+import django_rq
 
 from rest_framework import generics, status
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
@@ -11,7 +13,7 @@ from .serializers import (
     LuckyNumberSerializer,
     PromotionSerializer,
 )
-from .services import process_invoice_and_generate_coupon
+from .tasks import generate_lucky_numbers
 
 
 class PromotionListView(generics.ListAPIView):
@@ -25,13 +27,13 @@ class PromotionListView(generics.ListAPIView):
     def list(self, request, *args, **kwargs):
         cache_key = "promotions:active"
 
-        # Tenta buscar primeiro no Redis.
+        # Primeiro tenta buscar no Redis.
         cached_data = cache.get(cache_key)
 
         if cached_data is not None:
             return Response(cached_data)
 
-        # Se não encontrou, consulta o banco e salva no cache.
+        # Se não encontrou, busca no banco e salva no cache.
         serializer = self.get_serializer(
             self.get_queryset(),
             many=True
@@ -65,7 +67,10 @@ class LuckyNumberListView(generics.ListAPIView):
             return Response(cached_data)
 
         queryset = self.get_queryset()
-        serializer = self.get_serializer(queryset, many=True)
+        serializer = self.get_serializer(
+            queryset,
+            many=True
+        )
 
         cache.set(
             cache_key,
@@ -77,7 +82,7 @@ class LuckyNumberListView(generics.ListAPIView):
 
 
 class InvoiceCreateAPIView(generics.CreateAPIView):
-    """Cadastra a nota fiscal e gera os Lucky Numbers."""
+    """Cadastra a nota fiscal e coloca a geração dos Lucky Numbers na fila."""
     permission_classes = [IsAuthenticated]
     serializer_class = InvoiceSerializer
 
@@ -89,7 +94,7 @@ class InvoiceCreateAPIView(generics.CreateAPIView):
     ]
 
     def create(self, request, *args, **kwargs):
-        # 1. Cria a nota fiscal vinculada ao usuário
+        # 1. Cria a nota fiscal vinculada ao usuário.
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -97,7 +102,7 @@ class InvoiceCreateAPIView(generics.CreateAPIView):
             user=request.user
         )
 
-        # 2. Busca a promoção ativa
+        # 2. Busca a promoção ativa.
         promotion = Promotion.objects.filter(
             active=True
         ).first()
@@ -110,13 +115,16 @@ class InvoiceCreateAPIView(generics.CreateAPIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # 3. Gera os Lucky Numbers
-        process_invoice_and_generate_coupon(
-            invoice_id=invoice.id,
-            promotion=promotion,
+        # 3. Coloca a geração dos Lucky Numbers na fila do Redis/RQ.
+        transaction.on_commit(
+            lambda: django_rq.get_queue('default').enqueue(
+                generate_lucky_numbers,
+                invoice.id,
+                promotion.id,
+            )
         )
 
-        # 4. Retorna a invoice criada
+        # 4. Retorna a invoice criada.
         response_serializer = InvoiceSerializer(invoice)
 
         return Response(
