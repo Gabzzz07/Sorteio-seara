@@ -1,4 +1,5 @@
 services:
+
   db:
     image: postgres:16
     container_name: bootcamp-db
@@ -16,8 +17,8 @@ services:
     image: mailhog/mailhog
     container_name: bootcamp-mailhog
     ports:
-      - "1025:1025"   # porta SMTP
-      - "8025:8025"   # interface web
+      - "1025:1025"
+      - "8025:8025"
 
   redis:
     image: redis:7-alpine
@@ -43,7 +44,6 @@ services:
   web:
     build: .
     container_name: bootcamp-web
-    command: python manage.py runserver 0.0.0.0:8000
     volumes:
       - .:/app
     ports:
@@ -53,6 +53,7 @@ services:
       - mailhog
       - redis
     environment:
+      - APP_MODE=web
       - DB_HOST=db
       - DB_NAME=bancoG
       - DB_USER=postgres
@@ -66,13 +67,13 @@ services:
   rq-worker:
     build: .
     container_name: bootcamp-rq-worker
-    command: ./scripts/run_rq.sh
     volumes:
       - .:/app
     depends_on:
       - redis
       - db
     environment:
+      - APP_MODE=worker
       - DB_HOST=db
       - DB_NAME=bancoG
       - DB_USER=postgres

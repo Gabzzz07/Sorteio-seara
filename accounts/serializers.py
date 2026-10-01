@@ -7,7 +7,43 @@ from accounts.models import User
 from addresses.models import Ceps, Cities, States
 
 
+def validate_cpf_value(cpf):
+    cpf = ''.join(filter(str.isdigit, cpf))
+
+    if len(cpf) != 11 or cpf == cpf[0] * 11:
+        raise serializers.ValidationError('CPF inválido.')
+
+    total = sum(
+        int(cpf[i]) * (10 - i)
+        for i in range(9)
+    )
+
+    digit_1 = (total * 10) % 11
+
+    if digit_1 == 10:
+        digit_1 = 0
+
+    if digit_1 != int(cpf[9]):
+        raise serializers.ValidationError('CPF inválido.')
+
+    total = sum(
+        int(cpf[i]) * (11 - i)
+        for i in range(10)
+    )
+
+    digit_2 = (total * 10) % 11
+
+    if digit_2 == 10:
+        digit_2 = 0
+
+    if digit_2 != int(cpf[10]):
+        raise serializers.ValidationError('CPF inválido.')
+
+    return cpf
+
+
 class AccountDetailsSerializer(serializers.ModelSerializer):
+
     city = serializers.PrimaryKeyRelatedField(read_only=True)
     state = serializers.PrimaryKeyRelatedField(read_only=True)
 
@@ -25,11 +61,16 @@ class AccountDetailsSerializer(serializers.ModelSerializer):
 
 
 class LoginSerializer(serializers.Serializer):
+
     cpf = serializers.CharField(write_only=True)
     password = serializers.CharField(write_only=True)
     tokens = serializers.DictField(read_only=True)
 
+    def validate_cpf(self, value):
+        return validate_cpf_value(value)
+
     def validate(self, attrs):
+
         cpf = attrs.get('cpf')
         password = attrs.get('password')
 
@@ -62,6 +103,7 @@ class LoginSerializer(serializers.Serializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
+
     password = serializers.CharField(
         write_only=True,
         min_length=8
@@ -85,7 +127,11 @@ class UserSerializer(serializers.ModelSerializer):
         min_length=8
     )
 
+    def validate_cpf(self, value):
+        return validate_cpf_value(value)
+
     def validate(self, attrs):
+
         city = attrs.get('city')
         state = attrs.get('state')
 
@@ -97,6 +143,7 @@ class UserSerializer(serializers.ModelSerializer):
         return attrs
 
     def validate_zip_code(self, value):
+
         if not Ceps.objects.filter(cep=int(value)).exists():
             raise serializers.ValidationError(
                 'O CEP informado não existe na base de endereços.'
@@ -105,12 +152,15 @@ class UserSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
+
         validated_data['username'] = validated_data['cpf']
 
         return User.objects.create_user(**validated_data)
 
     class Meta:
+
         model = User
+
         fields = [
             'username',
             'password',
@@ -122,4 +172,5 @@ class UserSerializer(serializers.ModelSerializer):
             'state',
             'zip_code',
         ]
+
         read_only_fields = ['username']
