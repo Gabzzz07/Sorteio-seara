@@ -35,18 +35,24 @@ def process_invoice_and_generate_coupon(invoice_id, promotion):
         LuckyNumber.objects.values_list('number', flat=True)
     )
 
+    series_digits = len(str(promotion.max_series))
+    batch_digits = len(str(promotion.max_batch))
+    series_digits = len(str(promotion.max_series))
+
     lucky_numbers_to_create = []
 
     for _ in range(total_lucky_numbers):
+
         promotion.current_batch += 1
 
-        if promotion.current_batch > 99:
+        if promotion.current_batch > promotion.max_batch:
             promotion.current_batch = 1
 
-        batch_str = f"{promotion.current_batch:02d}"
+        batch_str = f"{promotion.current_batch:0{batch_digits}d}"
 
         while True:
-            random_sequence = f"{random.randint(0, 99999999):08d}"
+            random_sequence = f"{random.randint(0, promotion.max_series):0{series_digits}d}"
+
             full_lucky_number = f"{batch_str}.{random_sequence}"
 
             if full_lucky_number not in existing_numbers:

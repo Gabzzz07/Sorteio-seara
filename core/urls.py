@@ -6,4 +6,5 @@ urlpatterns = [
     path('api/', include('accounts.urls')),
     path('api/promotions/', include('promotions.urls')),
     path('api/wcmtpolitics/', include('wcmtpolitics.urls')),
+    path('api/addresses/', include('addresses.urls')),
 ]

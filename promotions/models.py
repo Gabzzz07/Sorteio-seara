@@ -4,8 +4,10 @@ from django.conf import settings
 
 class Promotion(models.Model):
     name = models.CharField(max_length=100)
+
+    max_batch = models.IntegerField(default=99)
     current_batch = models.IntegerField(default=0)
-    max_series = models.IntegerField(default=99999)
+    max_series = models.IntegerField(default=99999999)
     active = models.BooleanField(default=True)
 
     def __str__(self):

@@ -10,8 +10,8 @@ case "$APP_MODE" in
         exec python manage.py rqworker default
         ;;
     *)
-        echo "APP_MODE inválido: $APP_MODE"
-        echo "Use: web ou worker"
+        echo "APP_MODE invalid: $APP_MODE"
+        echo "Use: web or worker"
         exit 1
         ;;
 esac
