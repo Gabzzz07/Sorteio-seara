@@ -57,6 +57,7 @@ class AccountDetailsSerializer(serializers.ModelSerializer):
             'city',
             'state',
             'zip_code',
+            'birth_date',
         ]
 
 
@@ -107,6 +108,10 @@ class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(
         write_only=True,
         min_length=8
+    )
+
+    birth_date = serializers.DateField(
+        required=True
     )
 
     city = serializers.PrimaryKeyRelatedField(
@@ -164,6 +169,7 @@ class UserSerializer(serializers.ModelSerializer):
         fields = [
             'username',
             'password',
+            'birth_date',
             'email',
             'phone',
             'cpf',

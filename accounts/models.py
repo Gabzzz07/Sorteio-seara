@@ -30,3 +30,10 @@ class User(AbstractUser):
     )
 
     zip_code = models.CharField(max_length=8)
+
+    birth_date = models.DateField(
+        null=True,
+        blank=True
+    )
+
+    phone = models.CharField(max_length=20)
