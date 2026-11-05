@@ -1,5 +1,7 @@
+
 from django.db import models
 from django.conf import settings
+from core.storages import CupomStorage
 
 
 class Promotion(models.Model):
@@ -20,22 +22,39 @@ class Invoice(models.Model):
         on_delete=models.CASCADE,
         related_name='invoices'
     )
+
     invoice_number = models.CharField(
         max_length=50,
         unique=True
     )
+
+    cnpj = models.CharField(
+        max_length=18,
+        null=True,
+        blank=True
+    )
+
+    purchase_date = models.DateField(
+        null=True,
+        blank=True
+    )
+
     coupon_code = models.CharField(
         max_length=50,
         unique=True,
         null=True,
         blank=True
     )
+
     number_quantity = models.IntegerField(default=1)
+
     image = models.ImageField(
+        storage=CupomStorage(),
         upload_to='coupons/',
         null=True,
         blank=True
     )
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -48,12 +67,15 @@ class InvoiceItem(models.Model):
         on_delete=models.CASCADE,
         related_name='items'
     )
+
     product = models.ForeignKey(
         'Product',
         on_delete=models.CASCADE,
         related_name='invoice_items'
     )
+
     quantity = models.IntegerField(default=1)
+
     unit_price = models.DecimalField(
         max_digits=10,
         decimal_places=2
@@ -69,6 +91,7 @@ class LuckyNumber(models.Model):
         on_delete=models.CASCADE,
         related_name='lucky_numbers'
     )
+
     invoice = models.ForeignKey(
         Invoice,
         on_delete=models.CASCADE,
@@ -76,10 +99,12 @@ class LuckyNumber(models.Model):
         null=True,
         blank=True
     )
+
     number = models.CharField(
         max_length=30,
         unique=True
     )
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

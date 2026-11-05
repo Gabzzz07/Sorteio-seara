@@ -9,14 +9,22 @@ import os
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
+
+# MINIO CONFIGURATION
+
 MINIO_ENDPOINT = os.getenv('MINIO_ENDPOINT')
+MINIO_PUBLIC_ENDPOINT = os.getenv('MINIO_PUBLIC_ENDPOINT')
 MINIO_ACCESS_KEY = os.getenv('MINIO_ACCESS_KEY')
 MINIO_SECRET_KEY = os.getenv('MINIO_SECRET_KEY')
 MINIO_BUCKET = os.getenv('MINIO_BUCKET')
+X_FRAME_OPTIONS = "SAMEORIGIN"
 AWS_ACCESS_KEY_ID = MINIO_ACCESS_KEY
 AWS_SECRET_ACCESS_KEY = MINIO_SECRET_KEY
 AWS_STORAGE_BUCKET_NAME = MINIO_BUCKET
+
+# Endereço interno: comunicação Django -> MinIO
 AWS_S3_ENDPOINT_URL = MINIO_ENDPOINT
+
 AWS_S3_ADDRESSING_STYLE = 'path'
 AWS_S3_REGION_NAME = 'us-east-1'
 AWS_DEFAULT_ACL = None
@@ -24,17 +32,22 @@ AWS_QUERYSTRING_AUTH = True
 
 STORAGES = {
     'default': {
-        'BACKEND': 'storages.backends.s3.S3Storage',
+        'BACKEND': 'core.storages.MinioStorage',
     },
     'staticfiles': {
         'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
     },
 }
 
+
 SECRET_KEY = os.getenv('SECRET_KEY')
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+    'web',
+]
 
 
 INSTALLED_APPS = [
@@ -54,6 +67,7 @@ INSTALLED_APPS = [
     'addresses',
 ]
 
+
 RQ_QUEUES = {
     'default': {
         'HOST': os.getenv('REDIS_HOST', 'redis'),
@@ -63,6 +77,7 @@ RQ_QUEUES = {
     },
 }
 
+
 CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.redis.RedisCache',
@@ -70,7 +85,9 @@ CACHES = {
     },
 }
 
+
 AUTH_USER_MODEL = 'accounts.User'
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -82,7 +99,9 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+
 ROOT_URLCONF = 'core.urls'
+
 
 TEMPLATES = [
     {
@@ -98,6 +117,7 @@ TEMPLATES = [
         },
     },
 ]
+
 
 WSGI_APPLICATION = 'core.wsgi.application'
 
@@ -145,6 +165,7 @@ EMAIL_USE_TLS = False
 EMAIL_HOST_USER = ''
 EMAIL_HOST_PASSWORD = ''
 
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
@@ -152,5 +173,4 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
-
 }

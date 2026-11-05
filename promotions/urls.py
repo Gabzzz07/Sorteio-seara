@@ -3,6 +3,7 @@ from django.urls import path
 from .views import (
     InvoiceCreateAPIView,
     LuckyNumberListView,
+    ProductListView,
     PromotionListView,
 )
 
@@ -11,6 +12,11 @@ urlpatterns = [
         'promotions/',
         PromotionListView.as_view(),
         name='promotion_list',
+    ),
+    path(
+        'products/',
+        ProductListView.as_view(),
+        name='product_list',
     ),
     path(
         'invoices/',

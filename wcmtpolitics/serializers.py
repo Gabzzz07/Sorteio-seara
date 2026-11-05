@@ -21,20 +21,23 @@ class FAQSerializer(serializers.ModelSerializer):
 
 
 class PrivacyPolicySerializer(serializers.ModelSerializer):
-    image_url = serializers.SerializerMethodField()
+    pdf_url = serializers.SerializerMethodField()
 
     class Meta:
         model = PrivacyPolicy
-        fields = ["id", "version", "content", "image_url", "effective_date"]
+        fields = [
+            "id",
+            "version",
+            "content",
+            "pdf_url",
+            "effective_date",
+        ]
 
-    def get_image_url(self, obj):
-        if not obj.image:
+    def get_pdf_url(self, obj):
+        if not obj.pdf:
             return None
 
-        path = "/api/wcmtpolitics/privacy-policy/image/"
-        request = self.context.get("request")
-
-        return request.build_absolute_uri(path) if request else path
+        return "/api/wcmtpolitics/privacy-policy/download/"
 
 
 class RulesSerializer(serializers.ModelSerializer):
@@ -48,7 +51,4 @@ class RulesSerializer(serializers.ModelSerializer):
         if not obj.pdf:
             return None
 
-        path = "/api/wcmtpolitics/rules/download/"
-        request = self.context.get("request")
-
-        return request.build_absolute_uri(path) if request else path
+        return "/api/wcmtpolitics/rules/download/"

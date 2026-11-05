@@ -175,3 +175,35 @@ class RulesDownloadView(generics.GenericAPIView):
             "application/pdf",
             cached_file["filename"]
         )
+
+class PrivacyPolicyDownloadView(generics.GenericAPIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        cache_key = "privacy_policy:current:pdf"
+        cached_file = cache.get(cache_key)
+
+        if cached_file is None:
+            policy = get_object_or_404(
+                PrivacyPolicy,
+                is_current=True
+            )
+
+            if not policy.pdf:
+                return Response(
+                    {"error": "Arquivo não disponível."},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+
+            cached_file = {
+                "file_name": policy.pdf.name,
+                "filename": f"politica-de-privacidade-v{policy.version}.pdf",
+            }
+
+            cache.set(cache_key, cached_file, 300)
+
+        return serve_file(
+            cached_file["file_name"],
+            "application/pdf",
+            cached_file["filename"]
+        )

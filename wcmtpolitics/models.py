@@ -1,10 +1,16 @@
+
 from django.db import models
+from core.storages import RulesStorage
 
 
 class FAQ(models.Model):
     question = models.CharField(max_length=255)
     answer = models.TextField()
-    image = models.ImageField(upload_to='faq/', null=True, blank=True)
+    image = models.ImageField(
+        upload_to='faq/',
+        null=True,
+        blank=True
+    )
     order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -20,7 +26,12 @@ class FAQ(models.Model):
 class PrivacyPolicy(models.Model):
     version = models.CharField(max_length=20)
     content = models.TextField()
-    image = models.ImageField(upload_to='privacy-policy/', null=True, blank=True)
+    pdf = models.FileField(
+        storage=RulesStorage(),
+        upload_to='privacy-policy/',
+        null=True,
+        blank=True
+    )
     effective_date = models.DateField()
     is_current = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -34,12 +45,18 @@ class PrivacyPolicy(models.Model):
     def save(self, *args, **kwargs):
         if self.is_current:
             PrivacyPolicy.objects.exclude(pk=self.pk).update(is_current=False)
+
         super().save(*args, **kwargs)
 
 
 class Rules(models.Model):
     version = models.CharField(max_length=20)
-    pdf = models.FileField(upload_to='rules/', null=True, blank=True)
+    pdf = models.FileField(
+        storage=RulesStorage(),
+        upload_to='rules/',
+        null=True,
+        blank=True
+    )
     effective_date = models.DateField()
     is_current = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -54,4 +71,5 @@ class Rules(models.Model):
     def save(self, *args, **kwargs):
         if self.is_current:
             Rules.objects.exclude(pk=self.pk).update(is_current=False)
+
         super().save(*args, **kwargs)

@@ -1,3 +1,4 @@
+
 import json
 
 from rest_framework import serializers
@@ -36,10 +37,23 @@ class ProductSerializer(serializers.ModelSerializer):
 
 
 class InvoiceItemSerializer(serializers.ModelSerializer):
+    unit_price = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        required=False,
+        default=0,
+    )
+
+    product_name = serializers.CharField(
+        source='product.name',
+        read_only=True,
+    )
+
     class Meta:
         model = InvoiceItem
         fields = [
             'product',
+            'product_name',
             'quantity',
             'unit_price',
         ]
@@ -65,10 +79,22 @@ class InvoiceSerializer(serializers.ModelSerializer):
 
     image_url = serializers.SerializerMethodField()
 
+    cnpj = serializers.CharField(
+        max_length=18,
+        required=True
+    )
+
+    purchase_date = serializers.DateField(
+        required=True,
+        input_formats=['%Y-%m-%d']
+    )
+
     class Meta:
         model = Invoice
         fields = [
             'id',
+            'cnpj',
+            'purchase_date',
             'invoice_number',
             'coupon_code',
             'number_quantity',
@@ -113,9 +139,7 @@ class InvoiceSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         items_data = validated_data.pop('items')
 
-        invoice = Invoice.objects.create(
-            **validated_data
-        )
+        invoice = Invoice.objects.create(**validated_data)
 
         for item_data in items_data:
             InvoiceItem.objects.create(

@@ -1,5 +1,25 @@
 services:
 
+  
+  frontend:
+    build:
+      context: C:/dev/nova-site
+      dockerfile: Dockerfile
+    container_name: bootcamp-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - C:/dev/nova-site:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - web
+    environment:
+      - NODE_ENV=development
+      - BACKEND_URL=http://web:8000
+
+
   db:
     image: postgres:16
     container_name: bootcamp-db
@@ -38,8 +58,10 @@ services:
       - "9000:9000"
       - "9001:9001"
     environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: minio123
+      MINIO_ROOT_USER: Gabriel
+      MINIO_ROOT_PASSWORD: yarrrrrr01
+    volumes:
+      - bootcamp_minio:/data
 
   web:
     build: .
