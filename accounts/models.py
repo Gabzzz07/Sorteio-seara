@@ -1,4 +1,3 @@
-
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
@@ -6,6 +5,12 @@ from addresses.models import Cities, States
 
 
 class User(AbstractUser):
+    name = models.CharField(
+        max_length=255,
+        blank=True,
+        default=""
+    )
+
     phone = models.CharField(max_length=20)
 
     cpf = models.CharField(

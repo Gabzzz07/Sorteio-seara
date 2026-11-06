@@ -1,6 +1,3 @@
-
-from django.contrib import auth
-
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -50,7 +47,7 @@ class AccountDetailsSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
-            "username",
+            "name",
             "phone",
             "cpf",
             "address",
@@ -72,19 +69,16 @@ class LoginSerializer(serializers.Serializer):
         cpf = attrs.get("cpf")
         password = attrs.get("password")
 
-        try:
-            user_obj = User.objects.get(cpf=cpf)
+        user = User.objects.filter(cpf=cpf).first()
 
-            user = auth.authenticate(
-                username=user_obj.username,
-                password=password,
-            )
-        except User.DoesNotExist:
-            user = None
-
-        if not user:
+        if not user or not user.check_password(password):
             raise serializers.ValidationError(
                 "CPF ou senha incorretos."
+            )
+
+        if not user.is_active:
+            raise serializers.ValidationError(
+                "Esta conta está desativada."
             )
 
         refresh = RefreshToken.for_user(user)
@@ -99,9 +93,9 @@ class LoginSerializer(serializers.Serializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
-    username = serializers.CharField(
+    name = serializers.CharField(
         required=True,
-        max_length=150,
+        max_length=255,
         trim_whitespace=True,
     )
 
@@ -130,17 +124,12 @@ class UserSerializer(serializers.ModelSerializer):
         min_length=8,
     )
 
-    def validate_username(self, value):
+    def validate_name(self, value):
         value = value.strip()
 
         if not value:
             raise serializers.ValidationError(
-                "Informe um nome de usuário."
-            )
-
-        if User.objects.filter(username__iexact=value).exists():
-            raise serializers.ValidationError(
-                "Esse nome de usuário já está em uso."
+                "Informe seu nome."
             )
 
         return value
@@ -171,13 +160,21 @@ class UserSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
-        # O username vem do formulário; o CPF continua separado.
-        return User.objects.create_user(**validated_data)
+        # Username interno gerado automaticamente.
+        # O CPF continua sendo o identificador de login.
+        cpf = validated_data["cpf"]
+
+        validated_data.pop("username", None)
+
+        return User.objects.create_user(
+            username=cpf,
+            **validated_data,
+        )
 
     class Meta:
         model = User
         fields = [
-            "username",
+            "name",
             "password",
             "birth_date",
             "email",
