@@ -12,4 +12,4 @@ def send_email(subject, from_email, to_emails, template, context):
     )
     
     email.content_subtype = 'html'
-    email.send(fail_silently=False)
+    email.send(fail_silently=False)AS
