@@ -1,9 +1,11 @@
+
 """
 Django settings for core project.
 """
 
 from pathlib import Path
 from dotenv import load_dotenv
+from datetime import timedelta
 import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -17,7 +19,9 @@ MINIO_PUBLIC_ENDPOINT = os.getenv('MINIO_PUBLIC_ENDPOINT')
 MINIO_ACCESS_KEY = os.getenv('MINIO_ACCESS_KEY')
 MINIO_SECRET_KEY = os.getenv('MINIO_SECRET_KEY')
 MINIO_BUCKET = os.getenv('MINIO_BUCKET')
+
 X_FRAME_OPTIONS = "SAMEORIGIN"
+
 AWS_ACCESS_KEY_ID = MINIO_ACCESS_KEY
 AWS_SECRET_ACCESS_KEY = MINIO_SECRET_KEY
 AWS_STORAGE_BUCKET_NAME = MINIO_BUCKET
@@ -173,4 +177,15 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
+}
+
+
+# JWT CONFIGURATION
+
+SIMPLE_JWT = {
+    # Token de acesso: 5 minutos
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
+
+    # Token de renovação: 7 dias
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
 }

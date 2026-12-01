@@ -1,3 +1,4 @@
+
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -41,21 +42,28 @@ def validate_cpf_value(cpf):
 
 
 class AccountDetailsSerializer(serializers.ModelSerializer):
-    city = serializers.PrimaryKeyRelatedField(read_only=True)
-    state = serializers.PrimaryKeyRelatedField(read_only=True)
+    city = serializers.SerializerMethodField()
+    state = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = [
             "name",
-            "phone",
+            "email",
             "cpf",
+            "birth_date",
+            "phone",
+            "zip_code",
             "address",
             "city",
             "state",
-            "zip_code",
-            "birth_date",
         ]
+
+    def get_city(self, obj):
+        return obj.city.name if obj.city else ""
+
+    def get_state(self, obj):
+        return obj.state.name if obj.state else ""
 
 
 class LoginSerializer(serializers.Serializer):
@@ -82,6 +90,7 @@ class LoginSerializer(serializers.Serializer):
             )
 
         refresh = RefreshToken.for_user(user)
+
         refresh["details"] = AccountDetailsSerializer(user).data
 
         attrs["tokens"] = {
